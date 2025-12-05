@@ -1,32 +1,26 @@
-<script setup lang="ts">
-definePageMeta({
-  layout: 'home',
-})
+<script lang="ts">
+import { defineComponent } from 'vue'
+import HeroSection from '~/components/HeroSection.vue'
+import ProjectsSubsection from '~/components/ProjectsSubsection.vue'
+import ServicesSubsection from '~/components/ServicesSubsection.vue'
+import TestimonialsSubsection from '~/components/TestimonialsSubsection.vue'
 
-const online = useOnline()
+export default defineComponent({
+  name: 'IndexPage',
+  components: {
+    HeroSection,
+    ServicesSubsection,
+    ProjectsSubsection,
+    TestimonialsSubsection,
+  },
+})
 </script>
 
 <template>
   <div>
-    <Logos mb-6 />
-    <ClientOnly>
-      <Suspense>
-        <PageView v-if="online" />
-        <div v-else text-gray:80>
-          You're offline
-        </div>
-        <template #fallback>
-          <div op50 italic>
-            <span animate-pulse>Loading...</span>
-          </div>
-        </template>
-      </Suspense>
-      <template #fallback>
-        <div op50>
-          <span animate-pulse>...</span>
-        </div>
-      </template>
-    </ClientOnly>
-    <InputEntry />
+    <HeroSection />
+    <ServicesSubsection />
+    <ProjectsSubsection />
+    <TestimonialsSubsection />
   </div>
 </template>

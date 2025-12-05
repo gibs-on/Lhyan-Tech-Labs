@@ -1,7 +1,7 @@
 {
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@10.19.0",
+  "packageManager": "pnpm@10.24.0",
   "scripts": {
     "build": "nuxt build",
     "dev:pwa": "VITE_PLUGIN_PWA=true nuxt dev",
@@ -14,6 +14,14 @@
     "lint": "eslint .",
     "typecheck": "nuxt typecheck"
   },
+  "dependencies": {
+    "@nuxtjs/supabase": "catalog:conflicts_@nuxtjs/supabase_h2_0_3",
+    "@pinia/nuxt": "catalog:build",
+    "@supabase/supabase-js": "catalog:",
+    "gsap": "catalog:",
+    "pinia": "catalog:frontend",
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:dev",
     "@iconify-json/carbon": "catalog:icons",
@@ -21,7 +29,6 @@
     "@nuxt/devtools": "catalog:build",
     "@nuxt/eslint": "catalog:build",
     "@nuxtjs/color-mode": "catalog:build",
-    "@pinia/nuxt": "catalog:build",
     "@unocss/eslint-config": "catalog:build",
     "@unocss/nuxt": "catalog:build",
     "@vite-pwa/nuxt": "catalog:build",
@@ -30,11 +37,12 @@
     "eslint": "catalog:dev",
     "eslint-plugin-format": "catalog:dev",
     "nuxt": "catalog:build",
-    "pinia": "catalog:frontend",
+    "sass": "catalog:",
     "typescript": "catalog:dev",
     "unocss": "catalog:build",
     "vue": "catalog:frontend",
-    "vue-tsc": "catalog:dev"
+    "vue-tsc": "catalog:dev",
+    "webpack": "catalog:"
   },
   "resolutions": {
     "@nuxt/devtools": "catalog:build",
