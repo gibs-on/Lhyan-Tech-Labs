@@ -229,7 +229,7 @@ interface FeatureAddon {
   popular?: boolean
 }
 
-const featureCategories: { id: FeatureCategory; label: string; icon: string }[] = [
+const featureCategories: { id: FeatureCategory, label: string, icon: string }[] = [
   { id: 'core', label: 'Core & Security', icon: '🔒' },
   { id: 'payments', label: 'Payments & Commerce', icon: '💰' },
   { id: 'intelligence', label: 'Intelligence & Automation', icon: '🤖' },
@@ -592,7 +592,7 @@ function animateValue(from: number, to: number, duration: number, callback: (v: 
   function step(time: number) {
     const elapsed = time - start
     const progress = Math.min(elapsed / duration, 1)
-    const eased = 1 - Math.pow(1 - progress, 3) // ease-out cubic
+    const eased = 1 - (1 - progress) ** 3 // ease-out cubic
     callback(Math.round(from + diff * eased))
     if (progress < 1) {
       requestAnimationFrame(step)
@@ -788,8 +788,12 @@ Prices valid for 30 days from date above.`
                       <span class="archetype-price-badge">{{ formatPrice(arch.basePriceKES) }}</span>
                     </div>
                   </div>
-                  <h4 class="archetype-name">{{ arch.name }}</h4>
-                  <p class="archetype-desc">{{ arch.description }}</p>
+                  <h4 class="archetype-name">
+                    {{ arch.name }}
+                  </h4>
+                  <p class="archetype-desc">
+                    {{ arch.description }}
+                  </p>
                 </div>
                 <div class="archetype-card-footer">
                   <span class="archetype-days">⏱️ ~{{ arch.baseDays }} days</span>
@@ -899,7 +903,9 @@ Prices valid for 30 days from date above.`
                       <span class="feature-name">{{ feat.label }}</span>
                       <span v-if="feat.popular" class="badge-popular small">Popular</span>
                     </div>
-                    <p class="feature-desc">{{ feat.description }}</p>
+                    <p class="feature-desc">
+                      {{ feat.description }}
+                    </p>
                   </div>
                 </div>
 
@@ -953,8 +959,12 @@ Prices valid for 30 days from date above.`
                   </div>
                   <span v-if="opt.badge" class="urgency-badge" :class="opt.id">{{ opt.badge }}</span>
                 </div>
-                <div class="urgency-subtitle">{{ opt.subtitle }}</div>
-                <p class="urgency-desc">{{ opt.description }}</p>
+                <div class="urgency-subtitle">
+                  {{ opt.subtitle }}
+                </div>
+                <p class="urgency-desc">
+                  {{ opt.description }}
+                </p>
               </button>
             </div>
 
@@ -973,7 +983,9 @@ Prices valid for 30 days from date above.`
             <div class="summary-header">
               <div>
                 <span class="summary-label">Real-Time Estimate</span>
-                <h3 class="summary-title">Project Summary</h3>
+                <h3 class="summary-title">
+                  Project Summary
+                </h3>
               </div>
               <span class="summary-badge">Instant Quote</span>
             </div>
@@ -981,7 +993,9 @@ Prices valid for 30 days from date above.`
             <!-- Price & Timeline Hero -->
             <div class="summary-hero">
               <div class="summary-total-box">
-                <div class="summary-total-label">Estimated Project Total</div>
+                <div class="summary-total-label">
+                  Estimated Project Total
+                </div>
                 <div class="summary-total-price">
                   {{ formatPrice(displayTotal) }}
                 </div>
@@ -990,9 +1004,15 @@ Prices valid for 30 days from date above.`
                 </div>
               </div>
               <div class="summary-timeline-box">
-                <div class="summary-timeline-label">Est. Delivery</div>
-                <div class="summary-timeline-value">~{{ displayDays }}</div>
-                <div class="summary-timeline-unit">Business Days</div>
+                <div class="summary-timeline-label">
+                  Est. Delivery
+                </div>
+                <div class="summary-timeline-value">
+                  ~{{ displayDays }}
+                </div>
+                <div class="summary-timeline-unit">
+                  Business Days
+                </div>
               </div>
             </div>
 
@@ -1020,14 +1040,18 @@ Prices valid for 30 days from date above.`
                     <span class="breakdown-line-label">{{ selectedArchetype.icon }} {{ selectedArchetype.name }}</span>
                     <span class="breakdown-line-price">{{ formatPrice(selectedArchetype.basePriceKES) }}</span>
                   </div>
-                  <div class="breakdown-line-meta">Base · ~{{ selectedArchetype.baseDays }} days</div>
+                  <div class="breakdown-line-meta">
+                    Base · ~{{ selectedArchetype.baseDays }} days
+                  </div>
 
                   <!-- Platform (if extra) -->
                   <div v-if="selectedPlatform.priceKES > 0" class="breakdown-line">
                     <span class="breakdown-line-label">{{ selectedPlatform.icon }} {{ selectedPlatform.label }}</span>
                     <span class="breakdown-line-price">+{{ formatPrice(selectedPlatform.priceKES) }}</span>
                   </div>
-                  <div v-if="selectedPlatform.days > 0" class="breakdown-line-meta">Platform · +{{ selectedPlatform.days }} days</div>
+                  <div v-if="selectedPlatform.days > 0" class="breakdown-line-meta">
+                    Platform · +{{ selectedPlatform.days }} days
+                  </div>
 
                   <!-- Add-ons -->
                   <div v-for="feat in activeFeatures" :key="feat.id">
@@ -1035,7 +1059,9 @@ Prices valid for 30 days from date above.`
                       <span class="breakdown-line-label">{{ feat.icon }} {{ feat.label }}</span>
                       <span class="breakdown-line-price">+{{ formatPrice(feat.priceKES) }}</span>
                     </div>
-                    <div class="breakdown-line-meta">Module · +{{ feat.days }} days</div>
+                    <div class="breakdown-line-meta">
+                      Module · +{{ feat.days }} days
+                    </div>
                   </div>
 
                   <!-- Subtotal -->
@@ -1061,7 +1087,9 @@ Prices valid for 30 days from date above.`
 
             <!-- Quick Config Summary -->
             <div class="config-summary">
-              <div class="config-summary-label">Selected Configuration</div>
+              <div class="config-summary-label">
+                Selected Configuration
+              </div>
               <div class="config-summary-body">
                 <div class="config-row">
                   <span class="config-key">Architecture</span>
@@ -1119,7 +1147,9 @@ Prices valid for 30 days from date above.`
             <!-- Footer Disclaimer -->
             <div class="summary-footer">
               <p>🔒 50% deposit via M-Pesa / Crypto / Bank Transfer. Official receipt dispatched immediately.</p>
-              <p class="summary-disclaimer">Estimates are indicative. Final pricing confirmed after a free discovery call. Quote valid for 30 days.</p>
+              <p class="summary-disclaimer">
+                Estimates are indicative. Final pricing confirmed after a free discovery call. Quote valid for 30 days.
+              </p>
             </div>
           </div>
         </div>
@@ -1196,11 +1226,15 @@ Prices valid for 30 days from date above.`
 }
 
 @media (min-width: 640px) {
-  .estimator-title { font-size: 1.875rem; }
+  .estimator-title {
+    font-size: 1.875rem;
+  }
 }
 
 @media (min-width: 1024px) {
-  .estimator-title { font-size: 2.25rem; }
+  .estimator-title {
+    font-size: 2.25rem;
+  }
 }
 
 .estimator-accent-bar {
@@ -1220,7 +1254,9 @@ Prices valid for 30 days from date above.`
 }
 
 @media (min-width: 640px) {
-  .estimator-subtitle { font-size: 0.875rem; }
+  .estimator-subtitle {
+    font-size: 0.875rem;
+  }
 }
 
 /* Currency Switcher */
@@ -1231,12 +1267,14 @@ Prices valid for 30 days from date above.`
   border: 1px solid #e2e8f0;
   border-radius: 0.75rem;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   align-self: flex-start;
 }
 
 @media (min-width: 768px) {
-  .currency-switcher { align-self: auto; }
+  .currency-switcher {
+    align-self: auto;
+  }
 }
 
 .currency-btn {
@@ -1259,7 +1297,7 @@ Prices valid for 30 days from date above.`
 .currency-btn.active {
   color: #ffffff;
   background: #0099cc;
-  box-shadow: 0 2px 6px rgba(0,153,204,0.3);
+  box-shadow: 0 2px 6px rgba(0, 153, 204, 0.3);
 }
 
 /* ─── Toast ──────────────────────────────────────────────────────────── */
@@ -1276,7 +1314,7 @@ Prices valid for 30 days from date above.`
   color: #166534;
   font-size: 0.875rem;
   font-weight: 700;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .toast-icon {
@@ -1324,7 +1362,7 @@ Prices valid for 30 days from date above.`
   border: 1px solid #e2e8f0;
   border-radius: 1rem;
   background: #ffffff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
 .config-card-header {
@@ -1399,13 +1437,13 @@ Prices valid for 30 days from date above.`
   border-color: #cbd5e1;
   background: #f8fafc;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .archetype-card.selected {
   border-color: #0099cc;
-  background: linear-gradient(135deg, rgba(188,229,233,0.3) 0%, rgba(234,247,249,0.5) 100%);
-  box-shadow: 0 4px 16px rgba(0,153,204,0.12);
+  background: linear-gradient(135deg, rgba(188, 229, 233, 0.3) 0%, rgba(234, 247, 249, 0.5) 100%);
+  box-shadow: 0 4px 16px rgba(0, 153, 204, 0.12);
 }
 
 .archetype-card-head {
@@ -1459,7 +1497,9 @@ Prices valid for 30 days from date above.`
 }
 
 @media (min-width: 640px) {
-  .archetype-name { font-size: 0.9375rem; }
+  .archetype-name {
+    font-size: 0.9375rem;
+  }
 }
 
 .archetype-desc {
@@ -1546,7 +1586,7 @@ Prices valid for 30 days from date above.`
 
 .platform-card.selected {
   border-color: #0099cc;
-  background: linear-gradient(135deg, rgba(188,229,233,0.3) 0%, rgba(234,247,249,0.5) 100%);
+  background: linear-gradient(135deg, rgba(188, 229, 233, 0.3) 0%, rgba(234, 247, 249, 0.5) 100%);
 }
 
 .platform-left {
@@ -1623,7 +1663,7 @@ Prices valid for 30 days from date above.`
 
 .feature-tab.active {
   border-color: #0099cc;
-  background: linear-gradient(135deg, rgba(0,153,204,0.08) 0%, rgba(0,212,255,0.06) 100%);
+  background: linear-gradient(135deg, rgba(0, 153, 204, 0.08) 0%, rgba(0, 212, 255, 0.06) 100%);
   color: #0099cc;
 }
 
@@ -1636,7 +1676,9 @@ Prices valid for 30 days from date above.`
 }
 
 @media (min-width: 480px) {
-  .feature-tab-label { display: inline; }
+  .feature-tab-label {
+    display: inline;
+  }
 }
 
 .feature-tab-count {
@@ -1676,12 +1718,12 @@ Prices valid for 30 days from date above.`
 .feature-card:hover {
   border-color: #cbd5e1;
   transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .feature-card.selected {
   border-color: #0099cc;
-  background: linear-gradient(135deg, rgba(188,229,233,0.25) 0%, rgba(234,247,249,0.4) 100%);
+  background: linear-gradient(135deg, rgba(188, 229, 233, 0.25) 0%, rgba(234, 247, 249, 0.4) 100%);
 }
 
 .feature-card-left {
@@ -1839,14 +1881,14 @@ Prices valid for 30 days from date above.`
 
 .urgency-card.selected {
   border-color: #0099cc;
-  background: linear-gradient(135deg, rgba(188,229,233,0.3) 0%, rgba(234,247,249,0.5) 100%);
-  box-shadow: 0 4px 12px rgba(0,153,204,0.1);
+  background: linear-gradient(135deg, rgba(188, 229, 233, 0.3) 0%, rgba(234, 247, 249, 0.5) 100%);
+  box-shadow: 0 4px 12px rgba(0, 153, 204, 0.1);
 }
 
 .urgency-card.selected.urgency-rush {
   border-color: #ef4444;
-  background: linear-gradient(135deg, rgba(254,226,226,0.5) 0%, rgba(255,241,242,0.5) 100%);
-  box-shadow: 0 4px 12px rgba(239,68,68,0.1);
+  background: linear-gradient(135deg, rgba(254, 226, 226, 0.5) 0%, rgba(255, 241, 242, 0.5) 100%);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.1);
 }
 
 .urgency-head {
@@ -1945,11 +1987,13 @@ Prices valid for 30 days from date above.`
   border: 2px solid #b5e5ec;
   border-radius: 1.25rem;
   background: linear-gradient(135deg, #ffffff 0%, #f0f9fb 50%, #eaf7f9 100%);
-  box-shadow: 0 8px 32px rgba(0,153,204,0.08);
+  box-shadow: 0 8px 32px rgba(0, 153, 204, 0.08);
 }
 
 @media (min-width: 640px) {
-  .summary-card { padding: 2rem; }
+  .summary-card {
+    padding: 2rem;
+  }
 }
 
 .summary-header {
@@ -2000,7 +2044,7 @@ Prices valid for 30 days from date above.`
   border: 1px solid #e2e8f0;
   border-radius: 1rem;
   background: #ffffff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .summary-total-label {
@@ -2022,7 +2066,9 @@ Prices valid for 30 days from date above.`
 }
 
 @media (min-width: 640px) {
-  .summary-total-price { font-size: 2.125rem; }
+  .summary-total-price {
+    font-size: 2.125rem;
+  }
 }
 
 .summary-surcharge {
@@ -2304,13 +2350,13 @@ Prices valid for 30 days from date above.`
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 4px 16px rgba(0,153,204,0.25);
+  box-shadow: 0 4px 16px rgba(0, 153, 204, 0.25);
 }
 
 .btn-order:hover {
   background: linear-gradient(135deg, #0088b8, #0077a3);
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(0,153,204,0.35);
+  box-shadow: 0 6px 24px rgba(0, 153, 204, 0.35);
 }
 
 .btn-order:active {
@@ -2332,7 +2378,7 @@ Prices valid for 30 days from date above.`
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .btn-copy:hover {
