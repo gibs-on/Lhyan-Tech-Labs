@@ -11,11 +11,15 @@
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
     "start:generate": "npx serve .output/public",
+    "db:start": "npx supabase start",
+    "db:reset": "npx supabase db reset",
+    "db:push": "npx supabase db push",
+    "db:link": "npx supabase link",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
-    "@nuxtjs/supabase": "catalog:conflicts_@nuxtjs/supabase_h2_0_3",
+    "@nuxtjs/supabase": "catalog:",
     "@pinia/nuxt": "catalog:build",
     "@supabase/supabase-js": "catalog:",
     "gsap": "catalog:",

@@ -1,117 +1,70 @@
 <script setup lang="ts">
-import type { Database } from '../types/database.types' // Adjust path as needed
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import type { LocalService } from '~/config/services.data'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { localServices } from '~/config/services.data'
 
 // Import modal components
 import ContactModal from './ContactModal.vue'
 import OrderModal from './OrderModal.vue'
-import WaitlistModal from './WaitlistModal.vue' // Corrected import
-
-interface PortfolioItem {
-  src: string
-  alt: string
-  [key: string]: unknown
-}
-
-interface FaqItem {
-  question?: string
-  answer?: string
-  [key: string]: unknown
-}
-
-type BaseService = Database['public']['Tables']['services']['Row']
-
-interface Service {
-  id: number
-  name: string
-  slug: string
-  description: string
-  price_kes: number
-  duration_days?: number
-  max_active_projects?: number
-  accepting_projects: boolean
-  next_available_date?: string
-  deliverables?: string[]
-  timeline?: Record<string, unknown>
-  icon?: string
-  portfolio: PortfolioItem[]
-  faqs: FaqItem[]
-  created_at?: string
-  updated_at?: string
-  [key: string]: unknown
-}
+import WaitlistModal from './WaitlistModal.vue'
 
 const route = useRoute()
 const router = useRouter()
 
-const services = ref<Service[]>([])
-const selectedServiceId = ref<number | null>(null)
-const pending = ref(true)
+const services = ref<LocalService[]>(localServices)
+const selectedServiceId = ref<number>(1)
+const pending = ref(false)
 const error = ref<Error | null>(null)
 
-// eslint-disable-next-line unused-imports/no-unused-vars
+// Sample images modal or lightbox state
+const previewImageModalOpen = ref(false)
+const previewImageSrc = ref('')
+
 async function initializeServices() {
   try {
-    const data = await $fetch<Service[]>('/api/services')
-    if (data) {
-      services.value = data.map(service => ({
-        ...service,
-        portfolio: service.portfolio || [],
-        faqs: service.faqs || [],
-      }))
-      // Set initial selected service based on URL or first service
-      if (route.query.service) {
-        const serviceBySlug = services.value.find(s => s.slug === route.query.service)
-        if (serviceBySlug) {
-          selectedServiceId.value = serviceBySlug.id
-        }
-      }
-      if (!selectedServiceId.value && services.value.length > 0 && services.value[0]) {
-        selectedServiceId.value = services.value[0].id
-      }
+    const data = await $fetch<LocalService[]>('/api/services')
+    if (data && data.length > 0) {
+      services.value = data
     }
   }
-  catch (err) {
-    error.value = err instanceof Error ? err : new Error('Failed to load services')
+  catch (err: any) {
+    console.warn('Using local services catalog:', err?.message || err)
+    services.value = localServices
   }
   finally {
-    pending.value = false
-  }
-}
-
-const selectedService = computed(() => {
-  return services.value.find(service => service.id === selectedServiceId.value) as Service | undefined
-})
-
-function selectService(service: Service) {
-  selectedServiceId.value = service.id
-  router.push({ query: { service: service.slug } })
-}
-
-// Handle route changes to update selected service
-watch(() => route.query.service, (newSlug) => {
-  if (newSlug) {
-    const serviceBySlug = services.value.find(s => s.slug === newSlug)
-    if (serviceBySlug) {
-      selectedServiceId.value = serviceBySlug.id
+    // Select by query param or default to first
+    if (route.query.service) {
+      const match = services.value.find(s => s.slug === route.query.service)
+      if (match)
+        selectedServiceId.value = match.id
+    }
+    if (!selectedServiceId.value && services.value.length > 0 && services.value[0]) {
+      selectedServiceId.value = services.value[0].id
     }
   }
+}
+
+onMounted(() => {
+  initializeServices()
 })
 
-// Dynamic icon component
-const DynamicServiceIcon = computed(() => {
-  const current = selectedService.value
-  if (current?.icon) {
-    const iconName = current.icon
-    return defineAsyncComponent(() =>
-      import(`~/app/components/icons/${iconName}Icon.vue`).catch(() => {
-        console.warn(`Icon component ${iconName}Icon.vue not found, using default.`)
-        return import('./icons/AppsIcon.vue') // Fallback icon
-      }),
-    )
+const selectedService = computed<LocalService>(() => {
+  return services.value.find(service => service.id === selectedServiceId.value) || services.value[0] || localServices[0]!
+})
+
+function selectService(service: LocalService) {
+  selectedServiceId.value = service.id
+  router.replace({ query: { ...route.query, service: service.slug } })
+}
+
+// Watch query param
+watch(() => route.query.service, (newSlug) => {
+  if (newSlug) {
+    const match = services.value.find(s => s.slug === newSlug)
+    if (match)
+      selectedServiceId.value = match.id
   }
-  return defineAsyncComponent(() => import('./icons/AppsIcon.vue')) // Default fallback
 })
 
 // Modals Refs
@@ -119,204 +72,244 @@ const contactModal = ref<InstanceType<typeof ContactModal> | null>(null)
 const orderModal = ref<InstanceType<typeof OrderModal> | null>(null)
 const waitlistModal = ref<InstanceType<typeof WaitlistModal> | null>(null)
 
-function openContactModal() { contactModal.value?.open() }
-function openOrderModal() { orderModal.value?.open() }
-function openWaitlistModal() { waitlistModal.value?.open() }
+function openContactModal() {
+  contactModal.value?.open()
+}
+
+function openOrderModal() {
+  orderModal.value?.open()
+}
+
+function openWaitlistModal() {
+  waitlistModal.value?.open()
+}
+
+function viewSample(imageSrc: string) {
+  previewImageSrc.value = imageSrc
+  previewImageModalOpen.value = true
+}
 </script>
 
 <template>
-  <div class="py-24 bg-gray-100 sm:py-32">
-    <div class="mx-auto px-6 max-w-7xl lg:px-8">
-      <div class="mx-auto max-w-2xl lg:text-center">
-        <h2 class="text-base text-indigo-600 leading-7 font-semibold">
-          Our Services
+  <section id="services" class="text-gray-900 py-20 border-b border-gray-200 bg-white lg:py-28">
+    <div class="mx-auto px-6 max-w-7xl lg:px-12">
+      <!-- Section Title matching Mockup -->
+      <div class="mb-12">
+        <h2 class="text-2xl text-slate-900 tracking-tight font-black uppercase sm:text-3xl">
+          SERVICES
         </h2>
-        <p class="text-3xl text-gray-900 tracking-tight font-bold mt-2 sm:text-4xl">
-          Everything you need to ship your app
-        </p>
-        <p class="text-lg text-gray-600 leading-8 mt-6">
-          We offer a range of services to bring your ideas to life. From simple wireframes to full-scale systems, we've got you covered.
-        </p>
+        <div class="mt-2 rounded bg-[#0099cc] h-1 w-12" />
       </div>
 
-      <div class="mx-auto mt-16 max-w-2xl lg:mt-24 lg:gap-x-8 lg:grid lg:grid-cols-3 lg:max-w-none">
-        <!-- Left Column: Service Tabs -->
-        <div class="lg:col-span-1">
-          <h3 class="sr-only">
-            Services List
-          </h3>
-          <ul role="tablist" class="flex flex-col space-y-4 lg:self-start lg:top-8 lg:sticky">
-            <li v-for="service in services" :key="service.id" role="presentation">
-              <button
-                :id="`tab-${service.slug}`"
-                role="tab"
-                :aria-selected="selectedServiceId === service.id"
-                :aria-controls="`panel-${service.slug}`"
-                class="p-4 text-left rounded-lg flex w-full transition-colors duration-200 items-center"
-                :class="{
-                  'bg-indigo-600 text-white shadow': selectedServiceId === service.id,
-                  'hover:bg-gray-200 text-gray-700': selectedServiceId !== service.id,
-                }"
-                @click="selectService(service)"
-              >
-                <!-- Dynamic Service Icon -->
-                <component :is="DynamicServiceIcon" class="mr-3" />
-                <div class="flex-auto">
-                  <span class="text-lg font-semibold block">{{ service.name }}</span>
-                  <span class="text-sm opacity-90 block">KES {{ service.price_kes.toLocaleString() }}</span>
-                </div>
-              </button>
-            </li>
-          </ul>
+      <div class="gap-10 grid grid-cols-1 items-start lg:grid-cols-12">
+        <!-- Left Sidebar: Service Tabs matching mockup styling -->
+        <div class="space-y-2 lg:col-span-4">
+          <div class="p-2 border border-slate-200 rounded-2xl bg-slate-50/80 shadow-sm">
+            <div class="text-[11px] text-slate-400 tracking-widest font-bold px-4 py-2 uppercase">
+              Select a Service
+            </div>
+
+            <ul role="tablist" class="space-y-1">
+              <li v-for="service in services" :key="service.id">
+                <button
+                  :id="`tab-${service.slug}`"
+                  type="button"
+                  role="tab"
+                  :aria-selected="selectedServiceId === service.id"
+                  class="group text-base font-bold px-5 py-3.5 text-left rounded-xl flex w-full transition-all duration-150 items-center justify-between"
+                  :class="selectedServiceId === service.id
+                    ? 'bg-[#bce5e9] text-slate-950 shadow-sm border border-[#a0d7dc]'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'"
+                  @click="selectService(service)"
+                >
+                  <span class="truncate">{{ service.name }}</span>
+                  <span
+                    v-if="service.category === 'consulting'"
+                    class="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase"
+                    :class="selectedServiceId === service.id ? 'bg-slate-900 text-white' : 'bg-slate-200 text-slate-700'"
+                  >
+                    Guide
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Quick consultation prompt -->
+          <div class="text-slate-900 p-5 border border-[#b8e6ee] rounded-2xl shadow-sm from-[#eaf7f9] to-[#d7f1f5] bg-gradient-to-br space-y-2">
+            <div class="text-xs text-[#0099cc] tracking-wider font-black uppercase">
+              Custom Inquiry?
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed font-medium">
+              Need a custom tech consultation or tailored architecture? Talk directly with our lead developers.
+            </p>
+            <button
+              type="button"
+              class="text-xs text-slate-900 font-bold mt-2 px-3 py-2 border border-slate-300 rounded-lg bg-white w-full shadow-sm transition hover:bg-slate-50"
+              @click="openContactModal"
+            >
+              Contact Lead Engineer →
+            </button>
+          </div>
         </div>
 
-        <!-- Right Column: Service Details Panel -->
-        <div class="mt-10 lg:mt-0 lg:col-span-2">
-          <div v-if="pending" class="text-gray-500 text-center">
-            Loading services...
-          </div>
-          <div v-else-if="error" class="text-red-500 text-center">
-            Error loading services.
-          </div>
-          <div v-else-if="selectedService" :id="`panel-${selectedService.slug}`" role="tabpanel" :aria-labelledby="`tab-${selectedService.slug}`">
-            <h2 class="text-3xl text-gray-900 tracking-tight font-bold sm:text-4xl">
-              {{ selectedService.name }}
-            </h2>
-            <p class="text-lg text-gray-600 leading-8 mt-4">
+        <!-- Right Main Panel: Service Details matching mockup -->
+        <div v-if="selectedService" class="space-y-8 lg:col-span-8">
+          <!-- Header info -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap gap-4 items-center justify-between">
+              <h3 class="text-3xl text-slate-900 tracking-tight font-extrabold sm:text-4xl">
+                {{ selectedService.name }}
+              </h3>
+              <span
+                class="text-xs font-semibold px-3 py-1 rounded-full inline-flex gap-1.5 items-center"
+                :class="selectedService.accepting_projects ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'"
+              >
+                <span class="rounded-full h-2 w-2" :class="selectedService.accepting_projects ? 'bg-emerald-500' : 'bg-rose-500'" />
+                {{ selectedService.accepting_projects ? 'Accepting Orders' : 'Waitlist Only' }}
+              </span>
+            </div>
+
+            <p class="text-base text-gray-700 leading-relaxed font-normal max-w-2xl">
               {{ selectedService.description }}
             </p>
 
-            <!-- Badges and ETA -->
-            <div class="mt-6 flex gap-x-4 items-center">
-              <span
-                class="text-xs font-medium px-2 py-1 rounded-md inline-flex ring-1 ring-inset items-center"
-                :class="{
-                  'bg-green-50 text-green-700 ring-green-600/20': selectedService.accepting_projects,
-                  'bg-red-50 text-red-700 ring-red-600/20': !selectedService.accepting_projects,
-                }"
+            <!-- Pricing Tag matching mockup -->
+            <div class="pt-2 flex gap-3 items-baseline">
+              <span class="text-2xl text-slate-900 font-black font-mono sm:text-3xl">
+                KES {{ selectedService.price_kes?.toLocaleString() }}
+              </span>
+              <span class="text-xs text-gray-500 font-medium">
+                (Est. {{ selectedService.duration_days }} days delivery)
+              </span>
+            </div>
+          </div>
+
+          <!-- Preview / Mockup Graphic Container -->
+          <div class="group p-4 border border-slate-200 rounded-2xl bg-slate-100 shadow-sm relative overflow-hidden sm:p-6">
+            <div class="border border-slate-200/80 rounded-xl bg-white flex w-full aspect-[16/9] shadow-inner items-center justify-center overflow-hidden">
+              <img
+                v-if="selectedService.portfolio && selectedService.portfolio[0]"
+                :src="selectedService.portfolio[0].src"
+                :alt="selectedService.portfolio[0].alt || selectedService.name"
+                class="h-full w-full cursor-pointer transition duration-300 object-cover object-top group-hover:scale-[1.02]"
+                @click="viewSample(selectedService.portfolio[0].src)"
               >
-                {{ selectedService.accepting_projects ? 'Open' : 'Temporarily Closed' }}
-              </span>
-              <span v-if="selectedService.duration_days" class="text-sm text-gray-600">
-                Duration: {{ selectedService.duration_days }} days
-              </span>
-              <span v-if="!selectedService.accepting_projects && selectedService.next_available_date" class="text-sm text-gray-600">
-                Next Available: {{ selectedService.next_available_date }}
-              </span>
-            </div>
-
-            <!-- Deliverables -->
-            <div v-if="selectedService.deliverables && Array.isArray(selectedService.deliverables) && selectedService.deliverables.length > 0" class="mt-8">
-              <h3 class="text-2xl text-gray-900 tracking-tight font-bold">
-                Deliverables
-              </h3>
-              <ul class="text-gray-600 mt-2 list-disc list-inside">
-                <li v-for="(item, index) in selectedService.deliverables" :key="index">
-                  {{ item }}
-                </li>
-              </ul>
-            </div>
-
-            <!-- Timeline -->
-            <div v-if="selectedService.timeline && typeof selectedService.timeline === 'object' && !Array.isArray(selectedService.timeline)" class="mt-8">
-              <h3 class="text-2xl text-gray-900 tracking-tight font-bold">
-                Timeline
-              </h3>
-              <p v-if="selectedService.timeline.description" class="text-gray-600 mt-2">
-                {{ selectedService.timeline.description }}
-              </p>
-              <!-- Further detailed timeline display could go here -->
-              <dl class="mt-8">
-                <div v-for="(faq, index) in selectedService.faqs" :key="index">
-                  <dt class="text-gray-900 font-semibold">
-                    {{ typeof faq === 'object' && faq !== null && 'question' in faq ? faq.question : '' }}
-                  </dt>
-                  <dd class="text-gray-600 mt-1">
-                    {{ typeof faq === 'object' && faq !== null && 'answer' in faq ? faq.answer : '' }}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <!-- Example Portfolio Thumbnails -->
-            <div v-if="selectedService.portfolio && Array.isArray(selectedService.portfolio) && selectedService.portfolio.length > 0" class="mt-8">
-              <h3 class="text-2xl text-gray-900 tracking-tight font-bold">
-                Portfolio
-              </h3>
-              <div class="mt-4 gap-4 grid grid-cols-2 sm:grid-cols-3">
-                <div v-for="(item, index) in selectedService.portfolio" :key="index" class="group aspect-w-10 aspect-h-7 rounded-lg bg-gray-100 w-full block overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 focus-within:ring-offset-gray-100">
-                  <img v-if="typeof item === 'object' && item.src" :src="item.src" :alt="item.alt || ''" class="pointer-events-none object-cover group-hover:opacity-75">
-                  <p v-if="typeof item === 'object' && item.alt" class="text-sm text-gray-900 font-medium mt-2 block pointer-events-none truncate">
-                    {{ item.alt }}
-                  </p>
-                </div>
+              <div v-else class="text-gray-400 p-8 text-center">
+                <span class="text-4xl mb-2 block">📐</span>
+                <span class="text-sm font-medium">Interactive Preview Available</span>
               </div>
             </div>
 
-            <!-- Cost Breakdown -->
-            <div class="mt-8">
-              <h3 class="text-2xl text-gray-900 tracking-tight font-bold">
-                Cost Breakdown
-              </h3>
-              <p class="text-gray-600 mt-2">
-                Base Price: KES {{ selectedService.price_kes.toLocaleString() }}
-              </p>
-              <!-- TODO: Add more detailed cost breakdown from service.details or a new column -->
-            </div>
-
-            <!-- CTAs -->
-            <div class="mt-10 flex gap-x-6">
+            <!-- Action Buttons matching Mockup: [Samples] [Order] in Cyan -->
+            <div class="mt-6 flex flex-wrap gap-4 items-center">
               <button
+                v-if="selectedService.portfolio && selectedService.portfolio[0]"
                 type="button"
-                class="text-sm text-white font-semibold px-3.5 py-2.5 rounded-md bg-indigo-600 shadow-sm focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus-visible:outline hover:bg-indigo-500"
+                class="text-sm text-white font-bold px-6 py-2.5 rounded-lg bg-[#0099cc] shadow-sm transition hover:bg-[#0088b8] hover:shadow"
+                @click="viewSample(selectedService.portfolio[0].src)"
+              >
+                Samples
+              </button>
+
+              <button
+                v-if="selectedService.accepting_projects"
+                type="button"
+                class="text-sm text-white font-bold px-8 py-2.5 rounded-lg bg-[#0099cc] shadow-md transform transition hover:bg-[#0088b8] hover:shadow-lg active:translate-y-0 hover:-translate-y-0.5"
                 @click="openOrderModal"
               >
                 Order
               </button>
+
               <button
+                v-else
                 type="button"
-                class="text-sm text-gray-900 leading-6 font-semibold"
-                @click="openContactModal"
-              >
-                Let's talk <span aria-hidden="true">→</span>
-              </button>
-            </div>
-            <div v-if="!selectedService.accepting_projects" class="mt-6">
-              <button
-                type="button"
-                class="text-sm text-white font-semibold px-3.5 py-2.5 rounded-md bg-yellow-500 shadow-sm focus-visible:outline-2 focus-visible:outline-yellow-500 focus-visible:outline-offset-2 focus-visible:outline hover:bg-yellow-400"
+                class="text-sm text-white font-bold px-8 py-2.5 rounded-lg bg-amber-600 shadow transition hover:bg-amber-700"
                 @click="openWaitlistModal"
               >
                 Join Waitlist
               </button>
+
+              <button
+                type="button"
+                class="text-xs text-slate-700 font-semibold px-4 py-2.5 rounded-lg transition hover:text-slate-950 hover:bg-slate-200"
+                @click="openContactModal"
+              >
+                Ask a Question →
+              </button>
             </div>
           </div>
-          <div v-else class="text-gray-500 text-center">
-            Select a service to view details.
+
+          <!-- Included Deliverables Grid -->
+          <div v-if="selectedService.deliverables?.length" class="pt-2 space-y-3">
+            <h4 class="text-sm text-slate-900 tracking-wider font-bold uppercase">
+              Included Deliverables
+            </h4>
+            <div class="gap-2.5 grid grid-cols-1 sm:grid-cols-2">
+              <div
+                v-for="(item, index) in selectedService.deliverables"
+                :key="index"
+                class="text-xs text-slate-800 font-medium p-3 border border-slate-200 rounded-xl bg-slate-50 flex gap-3 items-center"
+              >
+                <span class="text-[10px] text-emerald-700 font-bold rounded-full bg-emerald-100 flex shrink-0 h-5 w-5 items-center justify-center">
+                  ✓
+                </span>
+                <span>{{ item }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Accordion -->
+          <div v-if="selectedService.faqs?.length" class="pt-2 space-y-3">
+            <h4 class="text-sm text-slate-900 tracking-wider font-bold uppercase">
+              Frequently Asked Questions
+            </h4>
+            <div class="space-y-2">
+              <details
+                v-for="(faq, fIndex) in selectedService.faqs"
+                :key="fIndex"
+                class="group p-4 border border-slate-200 rounded-xl bg-slate-50 transition open:bg-indigo-50/40"
+              >
+                <summary class="text-sm text-slate-900 font-semibold list-none flex cursor-pointer items-center justify-between">
+                  <span>{{ faq.question }}</span>
+                  <span class="text-base text-indigo-600 transition-transform group-open:rotate-180">▼</span>
+                </summary>
+                <p class="text-xs text-gray-600 leading-relaxed font-normal mt-2.5">
+                  {{ faq.answer }}
+                </p>
+              </details>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Modal Components -->
-  <ContactModal ref="contactModal" />
-  <OrderModal ref="orderModal" :service="selectedService ? (selectedService as BaseService) : null" />
-  <WaitlistModal ref="waitlistModal" :service="selectedService ? (selectedService as BaseService) : null" />
+    <!-- Sample Image Lightbox Modal -->
+    <div
+      v-if="previewImageModalOpen"
+      class="p-4 bg-black/80 flex items-center inset-0 justify-center fixed z-50 backdrop-blur-sm"
+      @click="previewImageModalOpen = false"
+    >
+      <div class="p-2 rounded-2xl bg-white max-w-4xl w-full shadow-2xl relative overflow-hidden" @click.stop>
+        <div class="p-3 border-b border-gray-200 flex items-center justify-between">
+          <span class="text-sm text-gray-800 font-bold">Sample Preview</span>
+          <button
+            type="button"
+            class="text-lg text-gray-500 font-bold px-2 hover:text-black"
+            @click="previewImageModalOpen = false"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="p-2 flex max-h-[80vh] items-center justify-center overflow-auto">
+          <img :src="previewImageSrc" alt="Sample full preview" class="rounded-lg h-auto max-w-full object-contain">
+        </div>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <ContactModal ref="contactModal" />
+    <OrderModal ref="orderModal" :service="selectedService" />
+    <WaitlistModal ref="waitlistModal" :service="selectedService" />
+  </section>
 </template>
-
-<style scoped>
-/* Mobile-specific styles for tabs as horizontal scroller/accordion if needed */
-@media (max-width: 1023px) {
-  ul[role='tablist'] {
-    flex-direction: row; /* Horizontal for small screens */
-    overflow-x: auto; /* Enable horizontal scrolling */
-    white-space: nowrap; /* Prevent wrapping */
-    padding-bottom: 1rem; /* Space for scrollbar */
-  }
-
-  ul[role='tablist'] li {
-    flex-shrink: 0; /* Prevent tabs from shrinking */
-    margin-right: 1rem;
-  }
-}
-</style>

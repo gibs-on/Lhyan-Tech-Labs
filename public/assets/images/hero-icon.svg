@@ -1,0 +1,20 @@
+<svg width="869" height="868" viewBox="0 0 869 868" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_i_2002_1365)">
+<path d="M162.759 764.01C228.051 698.832 339.365 647.286 438.967 647.286C539.277 647.286 642.71 698.013 708.108 764.01L608.762 868C608.762 868 510.337 801.078 438.967 800.088C365.026 799.063 262.106 868 262.106 868L162.759 764.01Z" fill="#009DCF" fill-opacity="0.19"/>
+<path d="M126.881 694.989C207.919 617.96 316.325 570.885 435.434 570.885C554.542 570.885 662.948 617.96 743.987 694.989C751.276 701.918 758.345 709.09 765.18 716.491L869 609.086C768.099 506.734 631.674 439.753 479.823 428.317C478.841 428.243 477.86 428.171 476.877 428.102C462.489 427.088 447.965 426.572 433.32 426.572C391.334 426.572 350.335 430.81 310.722 438.883C278.677 445.414 247.539 454.455 217.522 465.793C135.105 496.921 61.1317 545.364 0 606.705L106.886 715.198C113.348 708.254 120.016 701.514 126.881 694.989Z" fill="#009DCF" fill-opacity="0.19"/>
+<path d="M238.854 0L0 606.705C61.1317 545.364 135.105 496.921 217.522 465.793L384.704 0H238.854Z" fill="#009DCF" fill-opacity="0.19"/>
+<path d="M433.32 426.572C447.965 426.572 462.489 427.088 476.877 428.102C477.86 428.171 478.841 428.243 479.823 428.317L634.127 0H477.709L310.722 438.883C350.335 430.81 391.334 426.572 433.32 426.572Z" fill="#009DCF" fill-opacity="0.19"/>
+</g>
+<defs>
+<filter id="filter0_i_2002_1365" x="0" y="0" width="869" height="869" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="0.5"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_2002_1365"/>
+</filter>
+</defs>
+</svg>

@@ -1,0 +1,22 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="200" height="200" rx="20" fill="black"/>
+<g filter="url(#filter0_i_4016_684)">
+<path d="M52.5235 156.269C63.5646 145.156 82.3884 136.367 99.2317 136.367C116.195 136.367 133.686 145.016 144.745 156.269L127.945 174C127.945 174 111.301 162.589 99.2317 162.421C86.728 162.246 69.3235 174 69.3235 174L52.5235 156.269Z" fill="#FEC424"/>
+<path d="M46.4563 144.5C60.1603 131.367 78.4924 123.34 98.6343 123.34C118.776 123.34 137.108 131.367 150.812 144.5C152.045 145.682 153.24 146.905 154.396 148.167L171.953 129.853C154.89 112.402 131.82 100.981 106.141 99.0309C105.975 99.0183 105.809 99.0061 105.643 98.9943C103.21 98.8214 100.753 98.7335 98.2768 98.7335C91.1768 98.7335 84.2435 99.4561 77.5448 100.833C72.1258 101.946 66.8603 103.488 61.7842 105.421C47.8469 110.729 35.3377 118.988 25 129.447L43.0751 147.946C44.1678 146.762 45.2954 145.613 46.4563 144.5Z" fill="#FEC424"/>
+<path d="M65.3916 26L25 129.447C35.3377 118.988 47.8469 110.729 61.7842 105.421L90.0555 26H65.3916Z" fill="#FEC424"/>
+<path d="M98.2768 98.7335C100.753 98.7335 103.21 98.8214 105.643 98.9943C105.809 99.0061 105.975 99.0183 106.141 99.0309L132.234 26H105.783L77.5448 100.833C84.2435 99.4561 91.1768 98.7335 98.2768 98.7335Z" fill="#FEC424"/>
+<path d="M144.745 60.5686V52.1176H175V60.5686H164.46V91.2941H155.231V60.5686H144.745Z" fill="#FEC424"/>
+</g>
+<defs>
+<filter id="filter0_i_4016_684" x="25" y="26" width="150" height="149" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="0.5"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_4016_684"/>
+</filter>
+</defs>
+</svg>

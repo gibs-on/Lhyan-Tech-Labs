@@ -17,12 +17,11 @@ useHead({
 html,
 body,
 #__nuxt {
-  height: 100vh;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   padding: 0;
-}
-
-html.dark {
-  color-scheme: dark;
+  background-color: #ffffff;
+  color: #0f172a;
 }
 </style>

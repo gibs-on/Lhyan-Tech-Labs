@@ -24,8 +24,9 @@ export default defineNuxtConfig({
     head: {
       viewport: 'width=device-width,initial-scale=1',
       link: [
-        { rel: 'icon', href: '/favicon.ico' },
-        { rel: 'icon', type: 'image/svg+xml', href: '/nuxt.svg' },
+        { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/assets/images/ltc-logo.svg' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
       meta: [
@@ -42,8 +43,9 @@ export default defineNuxtConfig({
     '~/assets/css/hero-animations.css',
   ],
 
-  // Nuxt 4 correct config
   colorMode: {
+    preference: 'light',
+    fallback: 'light',
     classSuffix: '',
   },
 
